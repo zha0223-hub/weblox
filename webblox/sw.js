@@ -8,8 +8,18 @@
 
 const SCOPE = new URL(self.registration.scope);
 const PINNED_FLAGS = new URL("engine/PinnedFlags.json", SCOPE).href;
-// This static asset host is intentionally outside the Wisp relay allowlist.
-const DIRECT_HOSTS = new Set(["cdnjs.cloudflare.com"]);
+// Static assets and Roblox client downloads stay direct. Only Roblox
+// experience API requests are eligible for the optional relay.
+const DIRECT_HOSTS = new Set([
+  "cdnjs.cloudflare.com",
+  "assetdelivery.roblox.com",
+  "clientsettingscdn.roblox.com",
+  "setup.roblox.com",
+  "client.roblox.com",
+]);
+const isExperienceRequest = (url) =>
+  /(^|\\.)roblox\\.com$/i.test(url.hostname) &&
+  !DIRECT_HOSTS.has(url.hostname);
 // WasmPlayer.js loads the engine's flags from here. The engine on disk is one
 // pinned version, so it gets the flags fetched alongside it, not whatever
 // Roblox's live flags are for a newer engine.
