@@ -3320,6 +3320,25 @@ function loadScript(src) {
   });
 }
 
+// Roblox's web client can leave the browser pointer-locked after a right
+// mouse drag. Keep right-click camera input working while the button is held,
+// then release the browser lock as soon as the button is released.
+function installRightClickMouseUnlock() {
+  document.addEventListener("contextmenu", (event) => {
+    if (event.target instanceof Element && event.target.closest("canvas")) {
+      event.preventDefault();
+    }
+  }, true);
+
+  document.addEventListener("mouseup", (event) => {
+    if (event.button !== 2 || !document.pointerLockElement) return;
+    // Let the game receive the mouse-up first so its camera controls can reset.
+    setTimeout(() => {
+      if (document.pointerLockElement) document.exitPointerLock();
+    }, 0);
+  }, true);
+}
+
 function returnToLauncherOnGameExit() {
   const redirectError = new Error("The game closed; returning to the launcher.");
   redirectError.name = "BloxExitRedirect";
@@ -3348,6 +3367,7 @@ async function boot() {
   say("Checking your Roblox session…");
   await ensureSession();
   returnToLauncherOnGameExit();
+  installRightClickMouseUnlock();
   say("Starting…");
   // What Roblox's WasmLoader.js leaves behind for WasmPlayer.js. channel null
   // keeps the engine on the production flags and channel.
