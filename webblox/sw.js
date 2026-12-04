@@ -18,7 +18,7 @@ const DIRECT_HOSTS = new Set([
   "client.roblox.com",
 ]);
 const isExperienceRequest = (url) =>
-  /(^|\\.)roblox\\.com$/i.test(url.hostname) &&
+  /(^|\.)roblox\.com$/i.test(url.hostname) &&
   !DIRECT_HOSTS.has(url.hostname);
 // WasmPlayer.js loads the engine's flags from here. The engine on disk is one
 // pinned version, so it gets the flags fetched alongside it, not whatever
