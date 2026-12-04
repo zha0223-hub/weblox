@@ -144,6 +144,13 @@ body:has(.home) { overflow: auto; background: #fff; }
 .account-menu-action:hover { background: #e6e7ea; }
 .theme-picker { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 4px; font-size: 13px; font-weight: 650; }
 .theme-picker span { display: inline-flex; align-items: center; gap: 8px; }
+.game-proxy-picker {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 7px 4px; font-size: 13px; font-weight: 650; cursor: pointer;
+}
+.game-proxy-picker span { display: inline-flex; align-items: center; gap: 8px; }
+.game-proxy-picker input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+.game-proxy-note { padding: 0 4px; color: #8a6b32; font-size: 11px; line-height: 1.35; }
 .theme-picker select { min-width: 100px; padding: 6px 8px; border: 1px solid #e1e3e8; border-radius: 7px; background: #fff; color: inherit; font: inherit; }
 .account-menu-status { min-height: 1.2em; color: #68707d; font-size: 12px; overflow-wrap: anywhere; }
 .account-menu-status:empty { display: none; }
