@@ -1771,7 +1771,7 @@ function gameSection(title, games, { wide = false, grid = false, onSelect = (gam
   return block;
 }
 
-const LOGO_MARK = `<svg viewBox="0 0 32 32" aria-hidden="true" class="brand-mark"><rect width="32" height="32" rx="7" fill="#e2231a"/><g transform="rotate(13 16 16)"><rect x="6" y="6" width="20" height="20" fill="#fff"/><rect x="12.5" y="12.5" width="7" height="7" fill="#e2231a"/></g></svg>`;
+const LOGO_MARK = `<svg viewBox="0 0 32 32" aria-hidden="true" class="brand-mark"><g transform="rotate(-9 16 16)"><rect x="3" y="3" width="26" height="26" rx="6" fill="#e2231a"/><rect x="11" y="11" width="10" height="10" rx="2" fill="#fff"/></g></svg>`;
 const HOME_LAYOUT = `
   <div class="home">
     <header class="top">
