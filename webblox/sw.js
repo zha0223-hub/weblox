@@ -8,32 +8,14 @@
 
 const SCOPE = new URL(self.registration.scope);
 const PINNED_FLAGS = new URL("engine/PinnedFlags.json", SCOPE).href;
-// Static assets and Roblox client downloads stay direct. Only Roblox
-// experience API requests are eligible for the optional relay.
-const DIRECT_HOSTS = new Set([
-  "cdnjs.cloudflare.com",
-  "assetdelivery.roblox.com",
-  "clientsettingscdn.roblox.com",
-  "setup.roblox.com",
-  "client.roblox.com",
-]);
-const isExperienceRequest = (url) =>
-  /(^|\.)roblox\.com$/i.test(url.hostname) &&
-  !DIRECT_HOSTS.has(url.hostname);
+// This static asset host is intentionally outside the Wisp relay allowlist.
+const DIRECT_HOSTS = new Set(["cdnjs.cloudflare.com"]);
 // WasmPlayer.js loads the engine's flags from here. The engine on disk is one
 // pinned version, so it gets the flags fetched alongside it, not whatever
 // Roblox's live flags are for a newer engine.
 const FLAGS_URL = /^https:\/\/clientsettingscdn\.roblox\.com\/v2\/settings\/application\/WebClientApp(?:\/bucket\/[^?#]*)?(?:[?#]|$)/;
 const NULL_BODY = new Set([101, 103, 204, 205, 304]);
 const RELAY_TIMEOUT_MS = 120_000;
-let gameProxyEnabled = false;
-
-self.addEventListener("message", (event) => {
-  if (event.data?.type === "blox-game-proxy-setting") {
-    gameProxyEnabled = event.data.enabled === true;
-  }
-});
-
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
@@ -41,7 +23,6 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (!/^https?:/.test(request.url) || url.origin === self.location.origin || DIRECT_HOSTS.has(url.hostname)) return;
-  if (!gameProxyEnabled) return;
   event.respondWith(crossOrigin(request, event.clientId));
 });
 
