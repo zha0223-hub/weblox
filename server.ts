@@ -1,5 +1,5 @@
-// Standalone Weblox: the root opens Roblox's official browser client at /blox/.
-// The Wisp relay is limited to Roblox and its sign-in CAPTCHA provider.
+// Standalone webblox: /blox/ (host page + engine, cross-origin isolated) and a
+// Wisp server at /wisp/ limited to Roblox and its sign-in CAPTCHA provider.
 // Run with Bun after
 // `bun run fetch:webblox`; to embed in your own server instead, mount
 // createBloxHandler (server/blox.ts) the same way.
@@ -8,6 +8,7 @@ import { resolve } from "node:path";
 import { Readable } from "node:stream";
 import { logging, server as wisp } from "@mercuryworkshop/wisp-js/server";
 import { BLOX_PREFIX, createBloxHandler } from "./server/blox";
+import { buildProxyScript, createProxyHandler, PROXY_LOGIN_PATH, PROXY_PREFIX } from "./server/proxy";
 
 const PORT = Number(process.env.PORT) || 8082;
 const HOST = process.env.HOST || "127.0.0.1";
@@ -23,6 +24,7 @@ const handleBlox = createBloxHandler({
   engine: resolve(import.meta.dir, "vendor", "webblox", "engine"),
   epoxy: Bun.resolveSync("@mercuryworkshop/epoxy-transport", import.meta.dir),
 });
+const handleProxy = createProxyHandler(await buildProxyScript());
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
@@ -34,6 +36,10 @@ const server = createServer(async (req, res) => {
     });
   } else if (url.pathname === BLOX_PREFIX.slice(0, -1)) {
     response = new Response(null, { status: 308, headers: { location: `${BLOX_PREFIX}${url.search}` } });
+  } else if (url.pathname === PROXY_PREFIX.slice(0, -1)) {
+    response = new Response(null, { status: 308, headers: { location: `${PROXY_PREFIX}${url.search}` } });
+  } else if (url.pathname === PROXY_LOGIN_PATH || url.pathname.startsWith(PROXY_PREFIX)) {
+    response = await handleProxy(new Request(url, { method: req.method }), url.pathname);
   } else if (url.pathname.startsWith(BLOX_PREFIX)) {
     const headers = new Headers();
     for (const [name, value] of Object.entries(req.headers)) if (typeof value === "string") headers.set(name, value);
@@ -53,4 +59,4 @@ server.on("upgrade", (req, socket, head) => {
   else socket.destroy();
 });
 
-server.listen(PORT, HOST, () => console.log(`[weblox] http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT}/`));
+server.listen(PORT, HOST, () => console.log(`[webblox] http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT}/`));
