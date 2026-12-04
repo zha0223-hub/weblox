@@ -16,6 +16,13 @@ const DIRECT_HOSTS = new Set(["cdnjs.cloudflare.com"]);
 const FLAGS_URL = /^https:\/\/clientsettingscdn\.roblox\.com\/v2\/settings\/application\/WebClientApp(?:\/bucket\/[^?#]*)?(?:[?#]|$)/;
 const NULL_BODY = new Set([101, 103, 204, 205, 304]);
 const RELAY_TIMEOUT_MS = 120_000;
+let gameProxyEnabled = false;
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "blox-game-proxy-setting") {
+    gameProxyEnabled = event.data.enabled === true;
+  }
+});
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
@@ -24,6 +31,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (!/^https?:/.test(request.url) || url.origin === self.location.origin || DIRECT_HOSTS.has(url.hostname)) return;
+  if (!gameProxyEnabled) return;
   event.respondWith(crossOrigin(request, event.clientId));
 });
 
