@@ -26,6 +26,7 @@ const MANUAL_KEY = "blox.manual";
 const ACCOUNTS_KEY = "blox.accounts";
 const LOGGED_OUT_KEY = "blox.loggedOut";
 const THEME_KEY = "blox.theme";
+const GAME_PROXY_KEY = "blox.gameProxyEnabled";
 const THEMES = new Set(["red", "blue", "pink", "purple", "green", "orange"]);
 // ?placeId=…&gameInstanceId=…: join that server of the place (roblox.com's
 // Join on a server or a friend). The id is a job id, a UUID in practice.
@@ -1809,6 +1810,11 @@ const HOME_LAYOUT = `
               <option value="orange">Orange</option>
             </select>
           </label>
+          <label class="game-proxy-picker" for="game-proxy-toggle">
+            <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Route game requests through proxy</span>
+            <input id="game-proxy-toggle" type="checkbox" aria-label="Route game requests through proxy">
+          </label>
+          <p class="game-proxy-note">Experimental. May affect game connectivity.</p>
           <button type="button" class="account-menu-action logout-account" hidden><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>Log out</button>
           <p class="account-menu-status" role="status"></p>
         </section>
@@ -1964,6 +1970,7 @@ function showLauncher() {
   const addAccountButton = home.querySelector(".add-account");
   const logoutButton = home.querySelector(".logout-account");
   const themeSelect = home.querySelector("#theme-select");
+  const gameProxyToggle = home.querySelector("#game-proxy-toggle");
   const currencyBalance = home.querySelector(".currency-balance");
   const currencyValue = home.querySelector(".currency-value");
   const dialog = home.querySelector(".game-dialog");
@@ -3068,6 +3075,32 @@ function showLauncher() {
       accountMenuStatus.textContent = `Couldn't log out: ${error?.message || error}`;
     }
   });
+  gameProxyToggle.addEventListener("change", () => {
+    if (gameProxyToggle.checked) {
+      const accepted = window.confirm(
+        "Experimental feature\n\nRouting game web requests through the proxy may cause connection problems, slower loading, or games not to work. This does not guarantee that Roblox game-server traffic is proxied.\n\nEnable it anyway?"
+      );
+      if (!accepted) {
+        gameProxyToggle.checked = false;
+        return;
+      }
+    }
+    try {
+      if (gameProxyToggle.checked) localStorage.setItem(GAME_PROXY_KEY, "1");
+      else localStorage.removeItem(GAME_PROXY_KEY);
+      navigator.serviceWorker.controller?.postMessage({
+        type: "blox-game-proxy-setting",
+        enabled: gameProxyToggle.checked,
+      });
+      accountMenuStatus.textContent = gameProxyToggle.checked
+        ? "Experimental proxy routing enabled."
+        : "Proxy routing disabled.";
+    } catch (error) {
+      gameProxyToggle.checked = false;
+      localStorage.removeItem(GAME_PROXY_KEY);
+      accountMenuStatus.textContent = `Couldn't save proxy setting: ${error?.message || error}`;
+    }
+  });
   themeSelect.addEventListener("change", () => {
     if (!THEMES.has(themeSelect.value)) return;
     home.dataset.theme = themeSelect.value;
@@ -3359,6 +3392,10 @@ async function boot() {
   }
   say("Connecting…");
   await controlled();
+  navigator.serviceWorker.controller?.postMessage({
+    type: "blox-game-proxy-setting",
+    enabled: localStorage.getItem(GAME_PROXY_KEY) === "1",
+  });
   await transport;
   const placeId = new URLSearchParams(location.search).get("placeId");
   // The engine only joins experiences: without a place it logs "no startup
