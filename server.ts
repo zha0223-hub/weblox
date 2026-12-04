@@ -14,7 +14,7 @@ const HOST = process.env.HOST || "127.0.0.1";
 
 // The page's epoxy client opens TLS to Roblox through this; nothing else is
 // reachable, so the server is not an open proxy.
-wisp.options.hostname_whitelist = [/(^|\\.)(roblox\\.com|rbxcdn\\.com|robloxlabs\\.com|arkoselabs\\.com|funcaptcha\\.com)$/i];
+wisp.options.hostname_whitelist = [/(^|\.)(roblox\.com|rbxcdn\.com|robloxlabs\.com|arkoselabs\.com|funcaptcha\.com)$/i];
 wisp.options.port_whitelist = [443];
 logging.set_level(logging.WARN);
 
