@@ -3392,15 +3392,18 @@ async function boot() {
   }
   say("Connecting…");
   await controlled();
-  navigator.serviceWorker.controller?.postMessage({
-    type: "blox-game-proxy-setting",
-    enabled: localStorage.getItem(GAME_PROXY_KEY) === "1",
-  });
   await transport;
   const placeId = new URLSearchParams(location.search).get("placeId");
+  const joiningExperience = Boolean(placeId && /^[1-9]\d{0,18}$/.test(placeId));
+  // The relay is opt-in and only enabled on an actual experience launch.
+  // Launcher, login, and client-loading requests always stay direct.
+  navigator.serviceWorker.controller?.postMessage({
+    type: "blox-game-proxy-setting",
+    enabled: joiningExperience && localStorage.getItem(GAME_PROXY_KEY) === "1",
+  });
   // The engine only joins experiences: without a place it logs "no startup
   // place id" and exits, so pick one here first.
-  if (!placeId || !/^[1-9]\d{0,18}$/.test(placeId)) return showLauncher();
+  if (!joiningExperience) return showLauncher();
   say("Checking your Roblox session…");
   await ensureSession();
   returnToLauncherOnGameExit();
